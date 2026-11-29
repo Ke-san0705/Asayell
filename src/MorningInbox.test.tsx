@@ -51,7 +51,7 @@ it('waits to fetch messages until the scheduled instant and shows one at a time'
   const listMessages = vi.spyOn(repository, 'listMessages')
 
   await open('/Asayell/o/' + goal.owner_token)
-  expect(container.textContent).toContain('明日の朝にエールが届きます')
+  expect(container.textContent).toContain('次に目を覚ました時にエールが届きます。')
   expect(container.textContent).toContain('2件のエールが届いています')
   expect(container.textContent).not.toContain('はる')
   expect(container.textContent).not.toContain('非表示のエール')
@@ -159,7 +159,7 @@ it('previews real messages one at a time and closes the preview before wake-up',
   await press('次へ')
   expect(container.querySelector('blockquote')?.textContent).toBe('次のエール')
   await press('デモを終了する')
-  expect(container.textContent).toContain('明日の朝にエールが届きます')
+  expect(container.textContent).toContain('次に目を覚ました時にエールが届きます。')
   expect(container.textContent).not.toContain('デモモードで表示しています')
   expect(container.querySelector('blockquote')).toBeNull()
   expect(listMessages).toHaveBeenCalledTimes(1)
@@ -183,7 +183,7 @@ it('keeps the demo identified for an empty inbox and lets the owner return', asy
   expect(container.querySelector('blockquote')).toBeNull()
 
   await press('デモを終了する')
-  expect(container.textContent).toContain('明日の朝にエールが届きます')
+  expect(container.textContent).toContain('次に目を覚ました時にエールが届きます。')
 })
 
 it('discards a pending demo response after the owner exits', async () => {
@@ -203,7 +203,7 @@ it('discards a pending demo response after the owner exits', async () => {
   await act(async () => resolvePreview([message]))
 
   expect(container.textContent).not.toContain('遅れて届く本文')
-  expect(container.textContent).toContain('明日の朝にエールが届きます')
+  expect(container.textContent).toContain('次に目を覚ました時にエールが届きます。')
 })
 
 

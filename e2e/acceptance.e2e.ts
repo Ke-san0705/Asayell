@@ -189,7 +189,7 @@ test('T01–T06: register, share, post and receive', async ({ page, context, bro
     }
   })
   await page.goto(ownerUrl)
-  const waiting = page.getByText('明日の朝にエールが届きます。', { exact: false })
+  const waiting = page.getByText('次に目を覚ました時にエールが届きます。', { exact: false })
   await expect(waiting).toBeVisible()
   await expect(page.getByText('2件のエールが届いています')).toBeVisible()
   await expect(page.getByText(message, { exact: true })).toHaveCount(0)
@@ -500,7 +500,7 @@ test('R5-03: the profile merges device goals and legacy receipts with details', 
   await expect(card(legacyTitle)).toHaveCount(1)
   await card(legacyTitle).getByRole('button', { name: '受信画面を開く' }).click()
   await expect(page).toHaveURL('/Asayell/o/' + legacy.owner_token)
-  await expect(page.getByText(/明日の朝にエールが届きます/)).toBeVisible()
+  await expect(page.getByText(/次に目を覚ました時にエールが届きます。/)).toBeVisible()
 
   await page.goto('/Asayell/feed')
   await expect(card(title).getByText(nickname, { exact: true })).toBeVisible()
@@ -808,7 +808,7 @@ test('R4-04: categorized registration reaches a separate browser and the owner i
       { title: goalTitle, is_public: true, is_unlocked: false, message_count: 2 },
     ])
     await expect(page).toHaveURL(ownerUrl)
-    await expect(page.getByText(/明日の朝にエールが届きます/)).toBeVisible()
+    await expect(page.getByText(/次に目を覚ました時にエールが届きます。/)).toBeVisible()
     await expect(page.getByText(body, { exact: true })).toHaveCount(0)
 
     await openRegistration(visitorPage)
