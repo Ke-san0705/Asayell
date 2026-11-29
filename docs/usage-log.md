@@ -43,3 +43,4 @@ Gemini API 評価の使用トークンを記録する。Codex / Claude の使用
 | 2026-11-29 04:37 | PR #58 評価（Issue #53・R6-05 ラウンド6 統合テストと公開確認、head 50c6e4ca、総合100%・mergeable） ※gemini-3.6-flashが503のためflash-liteで取得 | gemini-3.5-flash-lite | 1311 | 119 | 1430 |
 | 2026-11-29 09:20 | PR #62 評価（Issue #59・R7-01 初回チュートリアル、head 1761a8d4、総合100%・mergeable） | gemini-3.6-flash | 7341 | 196 | 7537 |
 | 2026-11-29 09:21 | PR #63 評価（Issue #60・R7-02 自動応援、head ab655fd9、総合100%・#62マージ後にコンフリクトのため未マージ） | gemini-3.6-flash | 5127 | 162 | 5289 |
+| 2026-11-29 10:33 | PR #64 評価（Issue #61・R7-03 ラウンド7 統合テストと公開確認、head 5af7928e、総合100%・mergeable、思考トークン735含む） | gemini-3.6-flash | 797 | 113 | 1645 |
