@@ -8,6 +8,7 @@ const detail = 'Training'.repeat(37)
 const message = 'Go'.repeat(75)
 const registrationTime = '2026-11-28T20:00:00+09:00'
 const supportTime = new Date(Date.parse(registrationTime) + 1000)
+const morning = Date.parse('2026-11-29T07:00:00+09:00')
 
 function waitForRpc(page: Page, name: string) {
   return page.waitForResponse(response => new URL(response.url()).pathname === rpcPath + name)
@@ -40,16 +41,16 @@ async function saveAccountName(page: Page, name: string) {
 
 async function registerGoal(
   page: Page, pages: boolean, isPublic = false, category?: '夢' | '楽しみ',
-  goalTitle = title, registeredAt = registrationTime,
+  goalTitle = title, registeredAt = registrationTime, pagesWakeMinutes = 720,
 ): Promise<Locator> {
   if (!pages) await page.clock.setFixedTime(new Date(registeredAt))
+  await saveAccountName(page, nickname)
+  await openRegistration(page)
   const wakeTime = pages
-    ? new Date(Date.now() + 12 * 60 * 60 * 1000).toLocaleTimeString('en-GB', {
+    ? new Date(Date.now() + pagesWakeMinutes * 60_000).toLocaleTimeString('en-GB', {
         timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit',
       })
     : '07:00'
-  await saveAccountName(page, nickname)
-  await openRegistration(page)
   const register = page.getByRole('button', { name: '目標を登録する' })
   await expect(register).toBeDisabled()
   await page.getByLabel('夢・目標・楽しみ').fill(goalTitle)
@@ -113,7 +114,8 @@ test('registration shows first-year employee examples without filling the title'
 test('T01–T06: register, share, post and receive', async ({ page, context, browser }, testInfo) => {
   const pages = testInfo.project.name === 'pages'
   const remote = testInfo.project.name !== 'local'
-  const fixture = testInfo.project.name === 'supabase' ? createSupabaseFixture() : undefined
+  let now = Date.parse(registrationTime)
+  const fixture = testInfo.project.name === 'supabase' ? createSupabaseFixture(() => now) : undefined
   await fixture?.install(context)
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   const category = pages ? undefined : '楽しみ'
@@ -227,8 +229,8 @@ test('T01–T06: register, share, post and receive', async ({ page, context, bro
   await visibility.click()
   await expect(visibility).not.toBeChecked()
 
-  fixture?.unlock()
-  await page.clock.setFixedTime(new Date('2026-11-29T07:00:00+09:00'))
+  now = morning
+  await page.clock.setFixedTime(now)
   await page.reload()
   await skipPreSurvey(page)
   await expect(page.getByText('マルさんより')).toBeVisible()
@@ -249,7 +251,8 @@ for (const isDemo of [false, true]) {
   test(`R6-05: save and export one response per phase (demo=${isDemo})`, async ({ page, context }, testInfo) => {
     const pages = testInfo.project.name === 'pages'
     test.skip(pages && !isDemo, 'The production clock cannot be advanced by Playwright')
-    const fixture = testInfo.project.name === 'supabase' ? createSupabaseFixture() : undefined
+    let now = Date.parse(registrationTime)
+    const fixture = testInfo.project.name === 'supabase' ? createSupabaseFixture(() => now) : undefined
     await fixture?.install(context)
 
     const owner = await registerGoal(page, pages, false, undefined, '先輩に質問できるようになる')
@@ -271,8 +274,8 @@ for (const isDemo of [false, true]) {
     if (isDemo) {
       await openDemo()
     } else {
-      fixture?.unlock()
-      await page.clock.setFixedTime(new Date('2026-11-29T07:00:00+09:00'))
+      now = morning
+      await page.clock.setFixedTime(now)
       await page.reload()
     }
 
@@ -337,25 +340,62 @@ for (const isDemo of [false, true]) {
   })
 }
 
-test('registration delivers one automatic cheer from マル', async ({ page, context }, testInfo) => {
-  if (testInfo.project.name === 'supabase') await createSupabaseFixture().install(context)
+test('R7-03: shared links work before the tutorial and マル arrives at wake time', async (
+  { page, context, browser, baseURL }, testInfo,
+) => {
   const pages = testInfo.project.name === 'pages'
-  const owner = await registerGoal(page, pages, !pages)
-  await owner.click()
-  await expect(page.getByText('1件のエールが届いています')).toBeVisible()
-  await page.reload()
-  await expect(page.getByText('1件のエールが届いています')).toBeVisible()
-  await page.getByRole('button', { name: 'デモ：翌朝を体験する' }).click()
-  await skipPreSurvey(page)
-  await expect(page.getByText('1件', { exact: true })).toBeVisible()
-  await expect(page.getByText('マルさんより')).toBeVisible()
-  await expect(page.getByRole('blockquote')).toHaveText(/^(応援しています。挑戦していること自体がすごいことです。|あなたの夢が叶うことを楽しみにしています。|無理せず自分のペースで頑張ってください!!|あなたと一緒に僕も頑張りたいと思います！)$/)
-  await expectNoHorizontalOverflow(page)
+  const local = testInfo.project.name === 'local'
+  if (pages) test.setTimeout(180_000)
+  let now = morning - 60_000
+  const fixture = !pages && !local ? createSupabaseFixture(() => now) : undefined
+  await fixture?.install(context)
+  const goalTitle = 'R7-03 統合テスト用の目標'
+  const owner = await registerGoal(page, pages, false, undefined, goalTitle, new Date(now).toISOString(), 2)
+  const ownerUrl = (await owner.getAttribute('href'))!
+  const supportUrl = await page.getByText(/^https?:\/\/[^/]+\/Asayell\/s\//).innerText()
+  const storageState = local ? await context.storageState() : undefined
+  for (const origin of storageState?.origins ?? []) {
+    origin.localStorage = origin.localStorage.filter(({ name }) => name !== 'asayell:tutorial-seen')
+  }
+
+  const visitor = await browser.newContext({ baseURL, storageState, viewport: page.viewportSize() })
+  try {
+    await fixture?.install(visitor)
+    const linkedPage = await visitor.newPage()
+    if (!pages) await linkedPage.clock.install({ time: now })
+    const tutorial = linkedPage.getByRole('dialog')
+    await linkedPage.goto(supportUrl)
+    await expect(linkedPage.getByRole('heading', { name: goalTitle })).toBeVisible()
+    await expect(linkedPage.getByLabel('メッセージ本文')).toBeVisible()
+    await expect(tutorial).toHaveCount(0)
+
+    await linkedPage.goto(ownerUrl)
+    await expect(linkedPage.getByText('1件のエールが届いています')).toBeVisible()
+    await expect(linkedPage.getByRole('blockquote')).toHaveCount(0)
+    await expect(tutorial).toHaveCount(0)
+    await linkedPage.reload()
+    await expect(linkedPage.getByText('1件のエールが届いています')).toBeVisible()
+    if (!pages) {
+      now = morning
+      await linkedPage.clock.fastForward(60_000)
+    }
+    await skipPreSurvey(linkedPage, pages ? 140_000 : 5_000)
+    await expect(linkedPage.getByText('1件', { exact: true })).toBeVisible()
+    await expect(linkedPage.getByText('マルさんより')).toBeVisible()
+    await expect(linkedPage.getByRole('blockquote')).toHaveText(/^(応援しています。挑戦していること自体がすごいことです。|あなたの夢が叶うことを楽しみにしています。|無理せず自分のペースで頑張ってください!!|あなたと一緒に僕も頑張りたいと思います！)$/)
+    await expect(linkedPage.getByText('デモモードで表示しています')).toHaveCount(0)
+    await expectNoHorizontalOverflow(linkedPage)
+
+    await linkedPage.goto('/Asayell/')
+    await expect(tutorial.getByRole('heading', { name: 'ようこそ' })).toBeVisible()
+  } finally {
+    await visitor.close()
+  }
 })
 
 test('registration succeeds when automatic cheer posting fails', async ({ page, context }, testInfo) => {
   test.skip(testInfo.project.name !== 'supabase', 'The failure is injected into the RPC fixture.')
-  await createSupabaseFixture().install(context)
+  await createSupabaseFixture(() => Date.parse(registrationTime)).install(context)
   let attempts = 0
   await page.route(fixtureUrl + rpcPath + 'asayell_post_message', async route => {
     attempts++
@@ -783,7 +823,6 @@ test('R4-04: categorized registration reaches a separate browser and the owner i
 
     if (fixture) {
       now = wakeAt
-      fixture.unlock()
       await page.clock.setFixedTime(now)
       await visitorPage.clock.setFixedTime(now)
     }
@@ -833,8 +872,12 @@ test('R4-04: categorized registration reaches a separate browser and the owner i
         await expect(page.getByRole('blockquote').or(demo).or(skip)).toBeVisible()
         if (await demo.isVisible()) await demo.click()
         await skipPreSurvey(page)
+        if (await page.getByText('マルさんより').isVisible()) {
+          await page.getByRole('button', { name: '次へ' }).click()
+        }
+        await expect(page.getByRole('blockquote')).toHaveText(body)
         await page.getByRole('button', { name: '隠す' }).click()
-        await expect(page.getByText('0件', { exact: true })).toBeVisible()
+        await expect(page.getByText('1件', { exact: true })).toBeVisible()
       }
     }
   }

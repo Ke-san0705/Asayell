@@ -23,12 +23,7 @@ export function createSupabaseFixture(now = Date.now) {
   const profiles = new Map<string, { account_name: string }>()
   const goals: Array<GoalRow & { deviceId: string | null; messages: MessageRow[] }> = []
   const surveys: SurveyResponseRow[] = []
-  let unlocked = false
-
   return {
-    unlock() {
-      unlocked = true
-    },
     async install(context: BrowserContext) {
       await context.route(fixtureUrl + '/**', async route => {
         const request = route.request()
@@ -45,6 +40,7 @@ export function createSupabaseFixture(now = Date.now) {
         const path = new URL(request.url()).pathname
         const supportGoal = goals.find(goal => goal.support_token === args.p_support_token)
         const ownerGoal = goals.find(goal => goal.owner_token === args.p_owner_token)
+        const ownerUnlocked = ownerGoal !== undefined && Date.parse(ownerGoal.wake_at) <= now()
         const publicFields = ({ nickname, title, detail, wake_at, category }: GoalRow) => ({
           nickname, title, detail, wake_at, category,
         })
@@ -118,7 +114,7 @@ export function createSupabaseFixture(now = Date.now) {
           case rpcPath + 'asayell_get_owner_goal':
             await route.fulfill({
               json: ownerGoal ? [{
-                ...publicFields(ownerGoal), is_unlocked: unlocked, message_count: ownerGoal.messages.length, is_public: ownerGoal.is_public,
+                ...publicFields(ownerGoal), is_unlocked: ownerUnlocked, message_count: ownerGoal.messages.length, is_public: ownerGoal.is_public,
               }] : [],
             })
             break
@@ -152,7 +148,7 @@ export function createSupabaseFixture(now = Date.now) {
             break
           case rpcPath + 'asayell_get_owner_messages':
             expect(typeof args.p_demo).toBe('boolean')
-            await route.fulfill({ json: ownerGoal && (unlocked || args.p_demo) ? ownerGoal.messages : [] })
+            await route.fulfill({ json: ownerGoal && (ownerUnlocked || args.p_demo) ? ownerGoal.messages : [] })
             break
           case rpcPath + 'asayell_set_public':
             if (ownerGoal) ownerGoal.is_public = args.p_is_public ?? false
