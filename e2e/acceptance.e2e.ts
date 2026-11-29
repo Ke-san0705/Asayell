@@ -94,7 +94,7 @@ async function expectNoHorizontalOverflow(page: Page) {
   })).toBe(true)
 }
 
-test('registration shows first-year employee examples without filling the title', async ({ page }) => {
+test('registration shows the title placeholder without an example list', async ({ page }) => {
   await openRegistration(page)
 
   const brand = page.getByRole('link', { name: 'アサエール', exact: true })
@@ -109,13 +109,7 @@ test('registration shows first-year employee examples without filling the title'
   await expect(titleInput).toBeVisible()
   await expect(titleInput).toHaveValue('')
   await expect(titleInput).toHaveAttribute('placeholder', '例：先輩に質問できるようになる')
-  const examples = page.getByRole('list', { name: '目標の入力例' })
-  await expect(examples.getByRole('listitem')).toHaveText([
-    '初めての商談、緊張するけど頑張る',
-    '朝の満員電車に負けずに出社する',
-    '先輩に質問できるようになる',
-  ])
-  await expect(examples).toBeVisible()
+  await expect(page.getByRole('list', { name: '目標の入力例' })).toHaveCount(0)
   await expectNoHorizontalOverflow(page)
 })
 
