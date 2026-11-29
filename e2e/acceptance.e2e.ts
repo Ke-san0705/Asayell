@@ -97,6 +97,14 @@ async function expectNoHorizontalOverflow(page: Page) {
 test('registration shows first-year employee examples without filling the title', async ({ page }) => {
   await openRegistration(page)
 
+  const brand = page.getByRole('link', { name: 'アサエール', exact: true })
+  const logo = brand.getByRole('img', { name: 'アサエール', exact: true })
+  await expect(brand).toHaveText('')
+  await expect(brand).toHaveAttribute('href', '/Asayell/')
+  await expect(logo).toHaveAttribute('src', '/Asayell/asayell-logo.png')
+  await expect(logo).toBeVisible()
+  await expect.poll(() => logo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(1100)
+
   const titleInput = page.getByRole('textbox', { name: /夢・目標・楽しみ/ })
   await expect(titleInput).toBeVisible()
   await expect(titleInput).toHaveValue('')

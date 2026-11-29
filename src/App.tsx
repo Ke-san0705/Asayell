@@ -50,7 +50,9 @@ export function App({ route, repository }: AppProps) {
       ) : (
         <div className="shell">
           <header>
-            <Link className="brand" to={import.meta.env.BASE_URL}>アサエール</Link>
+            <Link className="brand" to={import.meta.env.BASE_URL}>
+              <img src={import.meta.env.BASE_URL + 'asayell-logo.png'} alt="アサエール" />
+            </Link>
           </header>
           <main className="card">
             <h1>{screens[route.name]}</h1>
