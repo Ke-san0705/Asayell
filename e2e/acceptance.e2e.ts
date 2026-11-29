@@ -6,6 +6,8 @@ const nickname = 'あさ'
 const title = 'Morning'.repeat(14)
 const detail = 'Training'.repeat(37)
 const message = 'Go'.repeat(75)
+const registrationTime = '2026-11-28T20:00:00+09:00'
+const supportTime = new Date(Date.parse(registrationTime) + 1000)
 
 function waitForRpc(page: Page, name: string) {
   return page.waitForResponse(response => new URL(response.url()).pathname === rpcPath + name)
@@ -38,7 +40,7 @@ async function saveAccountName(page: Page, name: string) {
 
 async function registerGoal(
   page: Page, pages: boolean, isPublic = false, category?: '夢' | '楽しみ',
-  goalTitle = title, registeredAt = '2026-11-28T20:00:00+09:00',
+  goalTitle = title, registeredAt = registrationTime,
 ): Promise<Locator> {
   if (!pages) await page.clock.setFixedTime(new Date(registeredAt))
   const wakeTime = pages
@@ -137,6 +139,7 @@ test('T01–T06: register, share, post and receive', async ({ page, context, bro
   try {
     if (remote) await fixture?.install(supporter)
     const supportPage = remote ? await supporter.newPage() : page
+    if (!remote) await supportPage.clock.setFixedTime(supportTime)
     await supportPage.goto(supportUrl)
     await expect(supportPage.getByText(nickname + 'さんの' + (category ?? '目標'))).toBeVisible()
     await expect(supportPage.getByRole('heading', { name: title })).toBeVisible()
@@ -186,7 +189,7 @@ test('T01–T06: register, share, post and receive', async ({ page, context, bro
   await page.goto(ownerUrl)
   const waiting = page.getByText('明日の朝にエールが届きます。', { exact: false })
   await expect(waiting).toBeVisible()
-  await expect(page.getByText('1件のエールが届いています')).toBeVisible()
+  await expect(page.getByText('2件のエールが届いています')).toBeVisible()
   await expect(page.getByText(message, { exact: true })).toHaveCount(0)
   expect(ownerMessageRequests).toEqual([])
   await page.getByRole('button', { name: 'デモ：翌朝を体験する' }).click()
@@ -196,7 +199,9 @@ test('T01–T06: register, share, post and receive', async ({ page, context, bro
   await expect(page.getByRole('blockquote')).toHaveCount(0)
   await expectNoHorizontalOverflow(page)
   await skipPreSurvey(page)
-  await expect(page.getByText('1件', { exact: true })).toBeVisible()
+  await expect(page.getByText('2件', { exact: true })).toBeVisible()
+  await expect(page.getByText('マルさんより')).toBeVisible()
+  await page.getByRole('button', { name: '次へ' }).click()
   await expect(page.getByRole('blockquote')).toHaveText(message)
   await expectNoHorizontalOverflow(page)
   await page.getByRole('button', { name: '次へ' }).click()
@@ -226,16 +231,18 @@ test('T01–T06: register, share, post and receive', async ({ page, context, bro
   await page.clock.setFixedTime(new Date('2026-11-29T07:00:00+09:00'))
   await page.reload()
   await skipPreSurvey(page)
+  await expect(page.getByText('マルさんより')).toBeVisible()
+  await page.getByRole('button', { name: '次へ' }).click()
   await expect(page.getByRole('blockquote')).toHaveText(message)
   await expect(page.getByText('デモモードで表示しています')).toHaveCount(0)
   if (remote) expect(ownerMessageRequests).toContain(false)
   await expect(visibility).not.toBeChecked()
   await page.getByRole('button', { name: '隠す' }).click()
-  await expect(page.getByText('0件', { exact: true })).toBeVisible()
+  await expect(page.getByText('1件', { exact: true })).toBeVisible()
   await page.reload()
   await skipPreSurvey(page)
-  await expect(page.getByText('0件', { exact: true })).toBeVisible()
-  await expect(page.getByRole('blockquote')).toHaveCount(0)
+  await expect(page.getByText('1件', { exact: true })).toBeVisible()
+  await expect(page.getByText('マルさんより')).toBeVisible()
 })
 
 for (const isDemo of [false, true]) {
@@ -251,13 +258,14 @@ for (const isDemo of [false, true]) {
     const supportUrl = new URL(await page.getByText(/^https?:\/\/[^/]+\/Asayell\/s\//).innerText())
 
     const cheer = '統合テスト用の架空のエール'
+    if (testInfo.project.name === 'local') await page.clock.setFixedTime(supportTime)
     await page.goto(supportUrl.href)
     await page.getByLabel('メッセージ本文').fill(cheer)
     await page.getByRole('button', { name: 'エールを投稿する' }).click()
     await expect(page.getByRole('status')).toContainText('翌朝に届きます')
 
     await page.goto(ownerUrl.href)
-    await expect(page.getByText('1件のエールが届いています')).toBeVisible()
+    await expect(page.getByText('2件のエールが届いています')).toBeVisible()
     await expect(page.getByText(cheer)).toHaveCount(0)
     const openDemo = () => page.getByRole('button', { name: 'デモ：翌朝を体験する' }).click()
     if (isDemo) {
@@ -286,6 +294,8 @@ for (const isDemo of [false, true]) {
     await expect(form.getByRole('heading', { name: '受信前アンケート' })).toBeVisible()
     await expect(page.getByRole('blockquote')).toHaveCount(0)
     await answer([1, 2, 3])
+    await expect(page.getByText('マルさんより')).toBeVisible()
+    await page.getByRole('button', { name: '次へ' }).click()
     await expect(page.getByRole('blockquote')).toHaveText(cheer)
     const next = page.getByRole('button', { name: '次へ' })
     await next.click()
@@ -296,6 +306,8 @@ for (const isDemo of [false, true]) {
 
     await page.reload()
     if (isDemo) await openDemo()
+    await expect(page.getByText('マルさんより')).toBeVisible()
+    await page.getByRole('button', { name: '次へ' }).click()
     await expect(page.getByRole('blockquote')).toHaveText(cheer)
     await expect(form.getByRole('heading', { name: '受信前アンケート' })).toHaveCount(0)
     await next.click()
@@ -325,19 +337,38 @@ for (const isDemo of [false, true]) {
   })
 }
 
-test('T05: an empty inbox shows the fixed message', async ({ page, context }, testInfo) => {
+test('registration delivers one automatic cheer from マル', async ({ page, context }, testInfo) => {
   if (testInfo.project.name === 'supabase') await createSupabaseFixture().install(context)
   const pages = testInfo.project.name === 'pages'
   const owner = await registerGoal(page, pages, !pages)
   await owner.click()
-  if (!pages) await expect(page.getByRole('checkbox', { name: 'みんなに公開する' })).toBeChecked()
+  await expect(page.getByText('1件のエールが届いています')).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('1件のエールが届いています')).toBeVisible()
   await page.getByRole('button', { name: 'デモ：翌朝を体験する' }).click()
   await skipPreSurvey(page)
-  await expect(page.getByText('0件', { exact: true })).toBeVisible()
-  await expect(page.getByText('今日も自分のペースで。', { exact: true })).toBeVisible()
-  await expect(page.getByRole('blockquote')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: '次へ' })).toHaveCount(0)
+  await expect(page.getByText('1件', { exact: true })).toBeVisible()
+  await expect(page.getByText('マルさんより')).toBeVisible()
+  await expect(page.getByRole('blockquote')).toHaveText(/^(応援しています。挑戦していること自体がすごいことです。|あなたの夢が叶うことを楽しみにしています。|無理せず自分のペースで頑張ってください!!|あなたと一緒に僕も頑張りたいと思います！)$/)
   await expectNoHorizontalOverflow(page)
+})
+
+test('registration succeeds when automatic cheer posting fails', async ({ page, context }, testInfo) => {
+  test.skip(testInfo.project.name !== 'supabase', 'The failure is injected into the RPC fixture.')
+  await createSupabaseFixture().install(context)
+  let attempts = 0
+  await page.route(fixtureUrl + rpcPath + 'asayell_post_message', async route => {
+    attempts++
+    await route.fulfill({ status: 500, json: { message: 'Post failed' } })
+  })
+
+  const owner = await registerGoal(page, false)
+  expect(attempts).toBe(1)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await owner.click()
+  await page.getByRole('button', { name: 'デモ：翌朝を体験する' }).click()
+  await skipPreSurvey(page)
+  await expect(page.getByText('今日も自分のペースで。', { exact: true })).toBeVisible()
 })
 
 test('public feed links to support and excludes private or expired goals', async ({ page, context }, testInfo) => {
@@ -368,7 +399,7 @@ test('public feed links to support and excludes private or expired goals', async
   await expect(page.getByText(nickname, { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: title })).toBeVisible()
   await expect(page.getByText('明日 7:00 起床')).toBeVisible()
-  await expect(page.getByText('届いた応援 0件')).toBeVisible()
+  await expect(page.getByText('届いた応援 1件')).toBeVisible()
   await expectNoHorizontalOverflow(page)
   await expect(support).toHaveAttribute('href', /^\/Asayell\/s\//)
   await support.click()
@@ -377,7 +408,7 @@ test('public feed links to support and excludes private or expired goals', async
   await expect(page.getByRole('status')).toContainText('翌朝に届きます')
 
   await page.goto('/Asayell/feed')
-  await expect(page.getByText('届いた応援 1件')).toBeVisible()
+  await expect(page.getByText('届いた応援 2件')).toBeVisible()
   await expect(page.getByText(message, { exact: true })).toHaveCount(0)
   expect(await page.locator('main').innerHTML()).not.toContain(ownerUrl.split('/').at(-1))
 
@@ -538,7 +569,7 @@ test('primary navigation and device profile manage a registered goal', async ({ 
   await expect(page).toHaveURL(/\/Asayell\/me$/)
   await expect(page.getByRole('heading', { name: title })).toBeVisible()
   await expect(page.locator('time')).toContainText('7:00')
-  await expect(page.getByText('届いた応援 1件')).toBeVisible()
+  await expect(page.getByText('届いた応援 2件')).toBeVisible()
   const absoluteSupportUrl = new URL(supportUrl, page.url()).href
   await expect(page.locator('main')).not.toContainText(absoluteSupportUrl)
   await expect(page.locator('main')).not.toContainText(ownerUrl)
@@ -701,7 +732,7 @@ test('R4-04: categorized registration reaches a separate browser and the owner i
       }
     }
 
-    await checkFeed(0)
+    await checkFeed(1)
     const supporterGoal = waitForRpc(visitorPage, 'asayell_get_goal_for_support')
     await card.getByRole('link', { name: '応援する' }).click()
     const supportResponse = await supporterGoal
@@ -725,7 +756,7 @@ test('R4-04: categorized registration reaches a separate browser and the owner i
     await nav.getByRole('link', { name: 'みんなの夢' }).click()
     await expect(page.getByRole('heading', { name: 'みんなの夢', exact: true })).toBeVisible()
     await nav.getByRole('link', { name: 'プロフィール' }).click()
-    await expect(profile.getByText('届いた応援 1件')).toBeVisible()
+    await expect(profile.getByText('届いた応援 2件')).toBeVisible()
     await expect(profile.locator('time')).toBeVisible()
     const toggle = profile.getByRole('checkbox', { name: 'みんなの夢に公開' })
     await expect(toggle).toBeChecked()
@@ -734,14 +765,14 @@ test('R4-04: categorized registration reaches a separate browser and the owner i
     const ownerResponse = await ownerGoal
     expect(ownerResponse.ok()).toBe(true)
     expect(await ownerResponse.json(), 'asayell_get_owner_goal must return is_public').toMatchObject([
-      { title: goalTitle, is_public: true, is_unlocked: false, message_count: 1 },
+      { title: goalTitle, is_public: true, is_unlocked: false, message_count: 2 },
     ])
     await expect(page).toHaveURL(ownerUrl)
     await expect(page.getByText(/明日の朝にエールが届きます/)).toBeVisible()
     await expect(page.getByText(body, { exact: true })).toHaveCount(0)
 
     await openRegistration(visitorPage)
-    await checkFeed(1)
+    await checkFeed(2)
     const withdraw = waitForRpc(page, 'asayell_set_public')
     await visibility.click()
     await expect(visibility).not.toBeChecked()
@@ -758,15 +789,17 @@ test('R4-04: categorized registration reaches a separate browser and the owner i
     }
     await page.reload()
     await skipPreSurvey(page, pages ? 195_000 : 5_000)
-    await expect(page.getByRole('blockquote')).toHaveText(body, { timeout: pages ? 195_000 : 5_000 })
+    await expect(page.getByText('マルさんより')).toBeVisible()
+    await page.getByRole('button', { name: '次へ' }).click()
+    await expect(page.getByRole('blockquote')).toHaveText(body)
     await expect(page.getByText('デモモードで表示しています')).toHaveCount(0)
     await page.getByRole('button', { name: '隠す' }).click()
-    await expect(page.getByText('0件', { exact: true })).toBeVisible()
+    await expect(page.getByText('1件', { exact: true })).toBeVisible()
     hidden = true
     await page.reload()
     await skipPreSurvey(page)
-    await expect(page.getByText('0件', { exact: true })).toBeVisible()
-    await expect(page.getByRole('blockquote')).toHaveCount(0)
+    await expect(page.getByText('1件', { exact: true })).toBeVisible()
+    await expect(page.getByText('マルさんより')).toBeVisible()
 
     // The RPC must exclude an expired goal even when its public flag is ON.
     const republish = waitForRpc(page, 'asayell_set_public')

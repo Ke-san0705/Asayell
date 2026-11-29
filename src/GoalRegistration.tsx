@@ -4,6 +4,13 @@ import { goalLimits, isValidRegistration, nextWakeAt } from './registrationField
 import { defaultGoalCategory, goalCategoryLabels, type AsayellRepository, type GoalCategory } from './repository'
 import { routePath } from './routes'
 
+const autoCheerMessages = [
+  '応援しています。挑戦していること自体がすごいことです。',
+  'あなたの夢が叶うことを楽しみにしています。',
+  '無理せず自分のペースで頑張ってください!!',
+  'あなたと一緒に僕も頑張りたいと思います！',
+]
+
 export function GoalRegistration({ repository }: { repository: AsayellRepository }) {
   const navigate = useNavigate()
   const [fields, setFields] = useState({ title: '', time: '' })
@@ -60,6 +67,14 @@ export function GoalRegistration({ repository }: { repository: AsayellRepository
         category,
         isPublic,
       })
+      try {
+        await repository.postMessage(goal.support_token, {
+          sender: 'マル',
+          body: autoCheerMessages[Math.floor(Math.random() * autoCheerMessages.length)],
+        })
+      } catch {
+        // The goal is already saved. Do not retry a post that may have reached the server.
+      }
       void navigate(routePath('share', goal.goal_id))
     } catch {
       submitting.current = false
