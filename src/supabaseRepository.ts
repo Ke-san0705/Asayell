@@ -1,6 +1,6 @@
 import { toSurveyResponseRow, type SurveyResponseRow } from './repository'
 import {
-  createGoalTokens, defaultGoalCategory, getOrCreateDeviceId, normalizeAccountName, toProfileGoal, validateGoal, validateMessageBody, validateSurveyResponse,
+  createGoalTokens, defaultGoalCategory, getOrCreateDeviceId, hasSeenTutorial, markTutorialSeen, normalizeAccountName, toProfileGoal, validateGoal, validateMessageBody, validateSurveyResponse,
   type AsayellRepository, type CreateGoalInput, type Goal, type GoalInput, type InboxMessage,
   type OwnerGoal, type Profile, type ProfileGoal, type PublicGoal, type RepositoryStorage, type StoredGoal, type SupportGoal, type SupportMessageInput,
   type SurveyPhase, type SurveyResponse,
@@ -32,6 +32,14 @@ export class SupabaseRepository implements AsayellRepository {
     private readonly request: typeof fetch = globalThis.fetch.bind(globalThis),
   ) {
     this.rpcUrl = url.replace(/\/+$/, '') + '/rest/v1/rpc/'
+  }
+
+  hasSeenTutorial(): boolean {
+    return hasSeenTutorial(this.storage)
+  }
+
+  markTutorialSeen(): void {
+    markTutorialSeen(this.storage)
   }
 
   private async rpc<T>(name: string, args: Record<string, string | number | boolean | null>): Promise<T> {

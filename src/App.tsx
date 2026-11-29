@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { createContext } from 'react'
+import { createContext, useState } from 'react'
 import { BottomNavigation } from './BottomNavigation'
 import { Profile } from './Profile'
 import { GoalRegistration } from './GoalRegistration'
@@ -10,6 +10,7 @@ import type { AsayellRepository } from './repository'
 import type { Route } from './routes'
 import { SupportPost } from './SupportPost'
 import { SurveyExport } from './SurveyExport'
+import { Tutorial } from './Tutorial'
 
 export const RepositoryContext = createContext<AsayellRepository | null>(null)
 
@@ -28,6 +29,17 @@ interface AppProps {
   repository: AsayellRepository
 }
 
+function RegistrationScreen({ repository }: { repository: AsayellRepository }) {
+  const [showTutorial, setShowTutorial] = useState(() => !repository.hasSeenTutorial())
+
+  return (
+    <>
+      <GoalRegistration repository={repository} />
+      {showTutorial && <Tutorial repository={repository} onDismiss={() => setShowTutorial(false)} />}
+    </>
+  )
+}
+
 export function App({ route, repository }: AppProps) {
   const navigationTab = route.name === 'share' ? 'register' : route.name
 
@@ -42,7 +54,7 @@ export function App({ route, repository }: AppProps) {
           </header>
           <main className="card">
             <h1>{screens[route.name]}</h1>
-            {route.name === 'register' && <GoalRegistration repository={repository} />}
+            {route.name === 'register' && <RegistrationScreen repository={repository} />}
             {route.name === 'profile' && <Profile repository={repository} />}
             {route.name === 'export' && <SurveyExport repository={repository} />}
             {route.name === 'share' && <GoalShare key={route.goalId} repository={repository} goalId={route.goalId} />}
