@@ -24,6 +24,13 @@ async function expectRegistrationCategories(page: Page, category?: '夢' | '楽�
   }
 }
 
+async function openRegistration(page: Page) {
+  await page.goto('/Asayell/')
+  await expect(page.locator('h1')).toHaveText('目標登録')
+  const skip = page.getByRole('button', { name: 'スキップ', exact: true })
+  if (await skip.isVisible()) await skip.click()
+}
+
 async function saveAccountName(page: Page, name: string) {
   await page.goto('/Asayell/me')
   await page.getByLabel('アカウント名').fill(name)
@@ -42,7 +49,7 @@ async function registerGoal(
       })
     : '07:00'
   await saveAccountName(page, nickname)
-  await page.goto('/Asayell/')
+  await openRegistration(page)
   const register = page.getByRole('button', { name: '目標を登録する' })
   await expect(register).toBeDisabled()
   await page.getByLabel('夢・目標・楽しみ').fill(goalTitle)
@@ -87,7 +94,7 @@ async function expectNoHorizontalOverflow(page: Page) {
 }
 
 test('registration shows first-year employee examples without filling the title', async ({ page }) => {
-  await page.goto('/Asayell/')
+  await openRegistration(page)
 
   const titleInput = page.getByRole('textbox', { name: /夢・目標・楽しみ/ })
   await expect(titleInput).toBeVisible()
@@ -372,7 +379,7 @@ test('public feed links to support and excludes private or expired goals', async
 
   const owner = await registerGoal(page, false, false, '夢')
   const ownerUrl = (await owner.getAttribute('href'))!
-  await page.goto('/Asayell/')
+  await openRegistration(page)
   await page.getByRole('link', { name: 'みんなの夢', exact: true }).click()
   const empty = page.getByText('公開中の夢はまだありません。')
   const support = page.getByRole('link', { name: '応援する' })
@@ -425,7 +432,7 @@ test('R5-03: the profile merges device goals and legacy receipts with details', 
   const now = new Date('2026-11-28T20:00:00+09:00')
   if (remote) await createSupabaseFixture(() => now.getTime()).install(context)
   await page.clock.setFixedTime(now)
-  await page.goto('/Asayell/')
+  await openRegistration(page)
 
   const legacyTitle = '以前に登録した夢'
   const legacy = await page.evaluate(async ({ remote, fixtureUrl, fixtureKey, legacyTitle, detail }) => {
@@ -649,7 +656,7 @@ test('R4-04: categorized registration reaches a separate browser and the owner i
     })
 
     await saveAccountName(page, 'R4-04 動作確認')
-    await page.goto('/Asayell/')
+    await openRegistration(page)
     const visibility = page.getByRole('checkbox', { name: 'みんなに公開する' })
     await expect(visibility).not.toBeChecked()
     await page.getByLabel('夢・目標・楽しみ').fill(goalTitle)
@@ -745,7 +752,7 @@ test('R4-04: categorized registration reaches a separate browser and the owner i
     await expect(visitorPage.getByLabel('メッセージ本文')).toBeEmpty()
     await expect(visitorPage.getByRole('blockquote')).toHaveCount(0)
 
-    await page.goto('/Asayell/')
+    await openRegistration(page)
     await nav.getByRole('link', { name: 'みんなの夢' }).click()
     await expect(page.getByRole('heading', { name: 'みんなの夢', exact: true })).toBeVisible()
     await nav.getByRole('link', { name: 'プロフィール' }).click()
@@ -764,7 +771,7 @@ test('R4-04: categorized registration reaches a separate browser and the owner i
     await expect(page.getByText(/明日の朝にエールが届きます/)).toBeVisible()
     await expect(page.getByText(body, { exact: true })).toHaveCount(0)
 
-    await visitorPage.goto('/Asayell/')
+    await openRegistration(visitorPage)
     await checkFeed(2)
     const withdraw = waitForRpc(page, 'asayell_set_public')
     await visibility.click()
@@ -838,7 +845,7 @@ test('R5-01: registration requires an account name and changes persist after rel
   test.skip(testInfo.project.name === 'pages', 'The account setup is verified with local storage and the RPC fixture.')
   if (testInfo.project.name === 'supabase') await createSupabaseFixture().install(context)
 
-  await page.goto('/Asayell/')
+  await openRegistration(page)
   await page.getByLabel('夢・目標・楽しみ').fill('朝の散歩')
   await page.getByLabel('起床予定時刻').fill('07:00')
   await expect(page.getByRole('button', { name: '目標を登録する' })).toBeDisabled()
@@ -873,7 +880,7 @@ test('profile confirms navigation with an unsaved account name', async ({ page, 
   test.skip(testInfo.project.name === 'pages', 'Uses local storage or the RPC fixture.')
   if (testInfo.project.name === 'supabase') await createSupabaseFixture().install(context)
 
-  await page.goto('/Asayell/')
+  await openRegistration(page)
   const nav = page.getByRole('navigation', { name: 'メインナビゲーション' })
   await nav.getByRole('link', { name: 'プロフィール' }).click()
   const input = page.getByLabel('アカウント名')

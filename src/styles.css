@@ -563,7 +563,8 @@ h1 {
   margin-top: 0.75rem;
 }
 
-.account-name-dialog {
+.account-name-dialog,
+.tutorial {
   width: min(calc(100% - 2rem), 24rem);
   padding: 1.25rem;
   border: 1px solid var(--border);
@@ -572,7 +573,8 @@ h1 {
   color: inherit;
 }
 
-.account-name-dialog::backdrop {
+.account-name-dialog::backdrop,
+.tutorial::backdrop {
   background: rgb(65 47 43 / 45%);
 }
 
@@ -618,4 +620,61 @@ h1 {
 .survey-scale input {
   margin: 0;
   accent-color: var(--accent);
+}
+
+.tutorial {
+  padding: clamp(1rem, 5vw, 1.75rem);
+  border-radius: 1.5rem;
+  box-shadow: 0 1rem 3rem #67412b30;
+}
+
+.tutorial-slide {
+  min-height: 14rem;
+  touch-action: pan-y pinch-zoom;
+}
+
+.tutorial-slide h2 {
+  margin: 0;
+  color: var(--accent);
+  font-size: clamp(1.25rem, 5vw, 1.5rem);
+}
+
+.tutorial-slide p {
+  margin: 0.75rem 0;
+}
+
+.tutorial-tip {
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background: #fff1d2;
+  font-size: 0.9375rem;
+}
+
+.tutorial-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-block: 0.75rem 1rem;
+}
+
+.tutorial-dots span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid var(--accent);
+  border-radius: 1rem;
+}
+
+.tutorial-dots [data-current='true'] {
+  width: 1.25rem;
+  background: var(--accent);
+}
+
+.tutorial-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.tutorial-replay {
+  margin-block: 1.25rem;
 }
