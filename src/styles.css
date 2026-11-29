@@ -1,12 +1,18 @@
 :root {
   font-family: system-ui, sans-serif;
-  color: #412f2b;
-  background: #fffaf3;
+  color: var(--text);
+  background: var(--page-background);
   font-synthesis: none;
   line-height: 1.65;
-  --surface: #fffdf9;
-  --accent: #8a4738;
-  --border: #eddacf;
+  --primary: #003A79;
+  --accent: #228ACF;
+  --text: #1b3047;
+  --muted-text: #485e75;
+  --surface: #fff;
+  --page-background: #f6faff;
+  --accent-surface: #e4f1fb;
+  --border: #c9dced;
+  --control-border: #758da5;
   --control-height: 3rem;
   --bottom-navigation-height: calc(4.25rem + env(safe-area-inset-bottom));
 }
@@ -18,11 +24,12 @@
 body {
   margin: 0;
   min-height: 100dvh;
-  background: linear-gradient(150deg, #fff1d2, #ffece4 42%, #fffaf3 85%);
+  background: linear-gradient(150deg, var(--accent-surface), var(--page-background) 85%);
 }
 
 a {
-  color: var(--accent);
+  color: var(--primary);
+  text-decoration-color: var(--accent);
   text-underline-offset: 0.2em;
 }
 
@@ -41,8 +48,13 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-weight: 750;
   text-decoration: none;
+}
+
+.brand img {
+  display: block;
+  width: auto;
+  height: 44px;
 }
 
 .card {
@@ -51,7 +63,12 @@ a:focus-visible {
   border: 1px solid var(--border);
   border-radius: 1.75rem;
   background: var(--surface);
-  box-shadow: 0 1rem 3rem #67412b12;
+  box-shadow: 0 1rem 3rem #003a7912;
+}
+
+h1,
+h2 {
+  color: var(--primary);
 }
 
 h1 {
@@ -82,7 +99,7 @@ h1 {
 }
 
 .goal-form .hint {
-  color: #694d46;
+  color: var(--muted-text);
   font-size: 0.875rem;
   font-weight: 400;
 }
@@ -100,9 +117,9 @@ h1 {
   min-height: var(--control-height);
   margin-top: 0.375rem;
   padding: 0.625rem 0.75rem;
-  border: 1px solid #b99081;
+  border: 1px solid var(--control-border);
   border-radius: 0.75rem;
-  background: #fff;
+  background: var(--surface);
   color: inherit;
   font: inherit;
   font-weight: 400;
@@ -121,12 +138,12 @@ h1 {
   width: 1.125rem;
   height: 1.125rem;
   margin: 0;
-  accent-color: var(--accent);
+  accent-color: var(--primary);
 }
 
 .visibility-description {
   margin: -1rem 0 0;
-  color: #694d46;
+  color: var(--muted-text);
   font-size: 0.875rem;
 }
 
@@ -140,7 +157,7 @@ h1 {
 
 .goal-form input[name="title"]::placeholder,
 .goal-form textarea::placeholder {
-  color: #786761;
+  color: var(--muted-text);
 }
 
 .category-field {
@@ -179,22 +196,22 @@ h1 {
   align-items: center;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: #fff1e8;
-  color: var(--accent);
+  background: var(--accent-surface);
+  color: var(--primary);
   padding: 0.125rem 0.75rem;
 }
 
 .category-options span {
   min-height: 44px;
-  border-color: #b99081;
-  background: #fff;
+  border-color: var(--control-border);
+  background: var(--surface);
   cursor: pointer;
 }
 
 .category-options input:checked + span {
   border-color: var(--accent);
-  background: var(--accent);
-  color: #fff;
+  background: var(--accent-surface);
+  color: var(--primary);
 }
 
 .category-options input:focus-visible + span {
@@ -217,10 +234,10 @@ h1 {
   min-height: var(--control-height);
   margin: 0;
   padding: 0.625rem 1rem;
-  border: 1px solid var(--accent);
+  border: 1px solid var(--primary);
   border-radius: 0.875rem;
-  background: var(--accent);
-  color: #fff;
+  background: var(--primary);
+  color: var(--surface);
   font: inherit;
   font-weight: 700;
   text-align: center;
@@ -229,16 +246,16 @@ h1 {
 }
 
 .action:disabled {
-  border-color: #f0e1d7;
-  background: #f0e1d7;
-  color: #6f544c;
+  border-color: var(--border);
+  background: var(--accent-surface);
+  color: var(--muted-text);
   cursor: default;
 }
 
 .action.secondary,
 .card a.action.secondary {
   background: var(--surface);
-  color: var(--accent);
+  color: var(--primary);
 }
 
 .share-option {
@@ -246,7 +263,7 @@ h1 {
   padding: 1rem;
   border: 1px solid var(--border);
   border-radius: 1rem;
-  background: #fff5e9;
+  background: var(--accent-surface);
 }
 
 .share-option h2 {
@@ -268,7 +285,7 @@ h1 {
 
 .feedback {
   margin: 0;
-  color: var(--accent);
+  color: var(--primary);
   font-size: 0.875rem;
 }
 
@@ -291,13 +308,13 @@ h1 {
   padding: clamp(1rem, 5vw, 1.5rem);
   border: 1px solid var(--border);
   border-radius: 1rem;
-  background: linear-gradient(155deg, #fff2db, #fff8f3);
+  background: linear-gradient(155deg, var(--accent-surface), var(--page-background));
 }
 
 .inbox-message figcaption,
 .inbox-message p {
   font-size: 0.875rem;
-  color: var(--accent);
+  color: var(--primary);
 }
 
 .inbox-message blockquote {
@@ -338,7 +355,7 @@ h1 {
   padding: 1rem 1.25rem;
   border: 1px solid var(--border);
   border-radius: 1rem;
-  background: #fff4df;
+  background: var(--accent-surface);
   overflow-wrap: anywhere;
 }
 
@@ -369,7 +386,7 @@ h1 {
 
 .support-form label span,
 .support-length {
-  color: #70554a;
+  color: var(--muted-text);
   font-size: 0.875rem;
   font-weight: 400;
 }
@@ -386,8 +403,8 @@ h1 {
 .support-form textarea {
   display: block;
   padding: 0.65rem 0.8rem;
-  border: 1px solid #ac8979;
-  background: #fff;
+  border: 1px solid var(--control-border);
+  background: var(--surface);
   color: inherit;
 }
 
@@ -467,7 +484,7 @@ h1 {
   border: 1px solid var(--border);
   border-radius: 1.75rem;
   background: var(--surface);
-  box-shadow: 0 1rem 3rem #67412b12;
+  box-shadow: 0 1rem 3rem #003a7912;
   overflow-wrap: anywhere;
 }
 
@@ -479,7 +496,7 @@ h1 {
 
 .feed-nickname {
   margin: 0;
-  color: var(--accent);
+  color: var(--primary);
   font-weight: 700;
 }
 
@@ -541,7 +558,8 @@ h1 {
 }
 
 .bottom-navigation a[aria-current="page"] {
-  background: #ffece4;
+  background: var(--accent-surface);
+  box-shadow: inset 0 -2px var(--accent);
   font-weight: 750;
 }
 
@@ -575,7 +593,7 @@ h1 {
 
 .account-name-dialog::backdrop,
 .tutorial::backdrop {
-  background: rgb(65 47 43 / 45%);
+  background: rgb(27 48 71 / 45%);
 }
 
 .account-name-dialog h2 {
@@ -613,19 +631,19 @@ h1 {
   min-height: 2.75rem;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
-  background: #fff8f3;
+  background: var(--accent-surface);
   cursor: pointer;
 }
 
 .survey-scale input {
   margin: 0;
-  accent-color: var(--accent);
+  accent-color: var(--primary);
 }
 
 .tutorial {
   padding: clamp(1rem, 5vw, 1.75rem);
   border-radius: 1.5rem;
-  box-shadow: 0 1rem 3rem #67412b30;
+  box-shadow: 0 1rem 3rem #003a7930;
 }
 
 .tutorial-slide {
@@ -635,7 +653,7 @@ h1 {
 
 .tutorial-slide h2 {
   margin: 0;
-  color: var(--accent);
+  color: var(--primary);
   font-size: clamp(1.25rem, 5vw, 1.5rem);
 }
 
@@ -646,7 +664,7 @@ h1 {
 .tutorial-tip {
   padding: 0.75rem;
   border-radius: 0.75rem;
-  background: #fff1d2;
+  background: var(--accent-surface);
   font-size: 0.9375rem;
 }
 
