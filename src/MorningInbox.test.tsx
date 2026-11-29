@@ -20,6 +20,7 @@ beforeEach(() => {
   document.body.append(container)
   root = createRoot(container)
   repository = new LocalStorageRepository()
+  repository.markTutorialSeen()
 })
 
 afterEach(async () => {

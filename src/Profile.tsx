@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useBlocker, useNavigate } from 'react-router'
 import { accountNameLimit, goalCategoryLabels, normalizeAccountName, type AsayellRepository, type ProfileGoal } from './repository'
 import { routePath } from './routes'
+import { Tutorial } from './Tutorial'
 
 const wakeDate = new Intl.DateTimeFormat('ja-JP', {
   timeZone: 'Asia/Tokyo', dateStyle: 'medium', timeStyle: 'short',
@@ -180,10 +181,16 @@ function AccountNameForm({ repository }: { repository: AsayellRepository }) {
 }
 
 export function Profile({ repository }: { repository: AsayellRepository }) {
+  const [showTutorial, setShowTutorial] = useState(false)
+
   return (
     <>
       <AccountNameForm repository={repository} />
+      <button className="action secondary tutorial-replay" type="button" onClick={() => setShowTutorial(true)}>
+        使い方をもう一度見る
+      </button>
       <ProfileGoals repository={repository} />
+      {showTutorial && <Tutorial repository={repository} onDismiss={() => setShowTutorial(false)} />}
     </>
   )
 }

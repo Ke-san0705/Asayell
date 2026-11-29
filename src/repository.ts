@@ -108,6 +108,8 @@ export function validateSurveyResponse(response: SurveyResponse) {
 }
 
 export interface AsayellRepository {
+  hasSeenTutorial(): boolean
+  markTutorialSeen(): void
   getProfile(): Promise<Profile | null>
   setProfile(accountName: string): Promise<Profile>
   createGoal(input: CreateGoalInput): Promise<Goal>
@@ -150,6 +152,25 @@ type LocalSurveyResponse = Pick<SurveyResponseRow, 'phase' | 'q1' | 'q2' | 'q3'>
 }
 
 export type RepositoryStorage = Pick<Storage, 'getItem' | 'setItem' | 'key' | 'length'>
+
+const tutorialSeenKey = 'asayell:tutorial-seen'
+let tutorialSeenWithoutStorage = false
+
+export function hasSeenTutorial(storage?: RepositoryStorage): boolean {
+  try {
+    return tutorialSeenWithoutStorage || (storage ?? window.localStorage).getItem(tutorialSeenKey) === '1'
+  } catch {
+    return tutorialSeenWithoutStorage
+  }
+}
+
+export function markTutorialSeen(storage?: RepositoryStorage): void {
+  try {
+    (storage ?? window.localStorage).setItem(tutorialSeenKey, '1')
+  } catch {
+    tutorialSeenWithoutStorage = true
+  }
+}
 
 const goalPrefix = 'asayell:goal:'
 
@@ -203,6 +224,14 @@ export function validateMessageBody(body: string) {
 
 export class LocalStorageRepository implements AsayellRepository {
   constructor(private readonly storage?: RepositoryStorage) {}
+
+  hasSeenTutorial(): boolean {
+    return hasSeenTutorial(this.storage)
+  }
+
+  markTutorialSeen(): void {
+    markTutorialSeen(this.storage)
+  }
 
   private get store(): RepositoryStorage {
     return this.storage ?? window.localStorage
