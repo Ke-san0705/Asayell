@@ -137,7 +137,7 @@ export function MorningInbox({ ownerToken, repository }: MorningInboxProps) {
       {inbox.kind === 'waiting' && (
         <>
           <p className="morning-greeting">{inbox.nickname}さんへ</p>
-          <p className="inbox-note">明日の朝にエールが届きます。起床予定時刻になったら、ここで読めます。</p>
+          <p className="inbox-note">次に目を覚ました時にエールが届きます。起床予定時刻になったら、ここで読めます。</p>
           <WaitingMessageCount ownerToken={ownerToken} repository={repository} />
           <button className="action secondary inbox-action" type="button" ref={demoButton}
             onClick={() => setDemo({ nickname: inbox.nickname })}>
